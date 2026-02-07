@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pink Fraction Division Game</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', Arial, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+            color: #5a1a3a;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .game-box {
+            background: #fff0f6;
+            padding: 30px;
+            border-radius: 25px;
+            max-width: 450px;
+            margin: auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            color: #d63384;
+        }
+
+        .explanation {
+            background: #ffe3ec;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 15px;
+            text-align: left;
+        }
+
+        .question {
+            font-size: 28px;
+            margin: 20px 0;
+            color: #a61e4d;
+        }
+
+        input {
+            padding: 10px;
+            font-size: 18px;
+            width: 140px;
+            text-align: center;
+            border-radius: 10px;
+            border: 2px solid #f06595;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            background-color: #f06595;
+            color: white;
+        }
+
+        button:hover {
+            background-color: #d63384;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-size: 18px;
+        }
+
+        .score {
+            margin-top: 20px;
+            font-weight: bold;
+            color: #862e9c;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-box">
+    <h1>💖 Fraction Division Game 💖</h1>
+
+    <div class="explanation">
+        <b>How to divide fractions:</b><br><br>
+        1️⃣ Keep the <b>first fraction</b> the same<br>
+        2️⃣ Change division (÷) into <b>multiplication (×)</b><br>
+        3️⃣ Flip the <b>second fraction</b> (find the reciprocal)<br><br>
+        ✨ Example:<br>
+        2/3 ÷ 4/5 = 2/3 × 5/4 = 10/12 = 5/6
+    </div>
+
+    <div class="question" id="question"></div>
+
+    <input type="text" id="answer" placeholder="Your answer">
+    <br>
+    <button onclick="checkAnswer()">Submit 💕</button>
+
+    <div class="feedback" id="feedback"></div>
+    <div class="score" id="score"></div>
+</div>
+
+<script>
+    let score = 0;
+    let round = 0;
+    const totalRounds = 5;
+
+    let correctNumerator;
+    let correctDenominator;
+
+    function randomFraction() {
+        let num = Math.floor(Math.random() * 9) + 1;
+        let den = Math.floor(Math.random() * 9) + 1;
+        return { num, den };
+    }
+
+    function nextQuestion() {
+        if (round === totalRounds) {
+            document.getElementById("question").innerHTML = "🎉 Game Over! 🎉";
+            document.getElementById("feedback").innerHTML =
+                `Final Score: ${score}/${totalRounds}`;
+            return;
+        }
+
+        round++;
+
+        let f1 = randomFraction();
+        let f2 = randomFraction();
+
+        correctNumerator = f1.num * f2.den;
+        correctDenominator = f1.den * f2.num;
+
+        document.getElementById("question").innerHTML =
+            `${f1.num}/${f1.den} ÷ ${f2.num}/${f2.den}`;
+
+        document.getElementById("answer").value = "";
+        document.getElementById("feedback").innerHTML = "";
+        document.getElementById("score").innerHTML =
+            `🌸 Score: ${score} | Round: ${round}/${totalRounds}`;
+    }
+
+    function simplify(num, den) {
+        function gcd(a, b) {
+            return b === 0 ? a : gcd(b, a % b);
+        }
+        let g = gcd(num, den);
+        return { num: num / g, den: den / g };
+    }
+
+    function checkAnswer() {
+        let input = document.getElementById("answer").value.trim();
+        if (!input) return;
+
+        let userNum, userDen;
+
+        if (input.includes("/")) {
+            let parts = input.split("/");
+            userNum = parseInt(parts[0]);
+            userDen = parseInt(parts[1]);
+        } else {
+            userNum = parseInt(input);
+            userDen = 1;
+        }
+
+        let correct = simplify(correctNumerator, correctDenominator);
+        let user = simplify(userNum, userDen);
+
+        if (user.num === correct.num && user.den === correct.den) {
+            score++;
+            document.getElementById("feedback").innerHTML = "🌈 Correct! Great job!";
+        } else {
+            document.getElementById("feedback").innerHTML =
+                `❌ Oops! Correct answer: ${correct.num}/${correct.den}`;
+        }
+
+        setTimeout(nextQuestion, 1500);
+    }
+
+    nextQuestion();
+</script>
+
+</body>
+</html>
